@@ -7,7 +7,7 @@
   --muted: #8a94a3;
   --dim: #5b6472;
   --cpu: #2dd4bf;
-  --gpu: #84cc16;
+  --gpu: #f97316;
   --ram: #a78bfa;
   --swap: #f472b6;
   --net: #f59e0b;
@@ -18,11 +18,11 @@
   --info: #60a5fa;
   --ping: #38bdf8;
   --gputemp: #f97316;
-  --hotspot: #ef4444;
-  --gpupower: #facc15;
-  --gpuclock: #a78bfa;
-  --cputemp: #fb7185;
-  --cpupower: #a3e635;
+  --hotspot: #f97316;
+  --gpupower: #f97316;
+  --gpuclock: #f97316;
+  --cputemp: #2dd4bf;
+  --cpupower: #2dd4bf;
   --ambient: 45, 212, 191;
   --pad-l: max(14px, env(safe-area-inset-left));
   --pad-r: max(14px, env(safe-area-inset-right));
@@ -2433,7 +2433,7 @@ body[data-theme="white"] {
   --card-hi: #eee;
   --line: #999;
   --cpu: #0f7067;
-  --gpu: #4a6810;
+  --gpu: #9c450a;
   --ram: #6740a2;
   --net: #825306;
   --up: #245c98;
@@ -2443,11 +2443,11 @@ body[data-theme="white"] {
   --info: #245c98;
   --ping: #126688;
   --gputemp: #9c450a;
-  --hotspot: #a3212a;
-  --gpupower: #775600;
-  --gpuclock: #6740a2;
-  --cputemp: #a13a57;
-  --cpupower: #4a6810;
+  --hotspot: #9c450a;
+  --gpupower: #9c450a;
+  --gpuclock: #9c450a;
+  --cputemp: #0f7067;
+  --cpupower: #0f7067;
   color-scheme: light;
 }
 body[data-theme="white"] :is(#dots.pagebar, #dots.paused, #overview, .ov-tile, #ptitle, #wake .note,
