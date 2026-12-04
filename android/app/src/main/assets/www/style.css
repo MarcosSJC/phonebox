@@ -2635,3 +2635,9 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
 .w-stat.stat-ram .t-label { text-align: center; letter-spacing: .06em; font-size: clamp(13px, 19cqh, 20px); line-height: 1.3; }
 .w-stat.stat-ram .t-val { text-align: center; margin-top: clamp(4px, 11cqh, 38px); }
 .w-stat.stat-ram .t-val b { font-size: clamp(14px, min(40cqh, 21.5cqw), 70px); }
+
+/* Nosso: VRAM numa segunda linha do quadro da GPU */
+.t-vram { position: relative; text-align: center; margin-top: clamp(2px, 4cqh, 14px); white-space: nowrap; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
+.t-vram i { font-style: normal; color: var(--c); font-weight: 700; letter-spacing: .08em; font-size: clamp(10px, min(11cqh, 3.6cqw), 18px); margin-right: .5em; }
+.t-vram b { font-size: clamp(12px, min(17cqh, 5.4cqw), 28px); font-weight: 500; }
+.t-vram small { font-size: clamp(9px, min(10cqh, 3.4cqw), 16px); color: var(--muted); margin-left: 2px; }

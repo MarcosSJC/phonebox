@@ -429,7 +429,8 @@ function fullChip(box, kind, m, c) {
   const lbl = h('div', 't-label', kind === 'cpu' ? 'CPU' : 'GPU');
   const num = () => { const b = h('b', null, '—'), u = h('small'); return [h('span', 't-num', b, u), b, u]; };
   const [tEl, tB, tU] = num(), [lEl, lB, lU] = num(), [pEl, pB, pU] = num(), [cEl, cB, cU] = num();
-  box.append(canvas, lbl, h('div', 't-nums', tEl, lEl, pEl, cEl));
+  const vram = kind === 'gpu' ? h('div', 't-vram') : null;
+  box.append(canvas, lbl, h('div', 't-nums', tEl, lEl, pEl, cEl), vram || '');
   if (kind === 'cpu') bindProcessLink(box, 'cpu');
   const put = (el, b, u, v, unit, dec = 0) => { el.hidden = v == null; b.textContent = v == null ? '' : v.toFixed(dec); u.textContent = unit; };
   return {
@@ -448,6 +449,10 @@ function fullChip(box, kind, m, c) {
       const clock = kind === 'cpu' ? s.pc?.cpuClock : g?.clock;
       if (kind === 'cpu') put(cEl, cB, cU, clock == null ? null : clock / 1000, 'GHz', 1);
       else put(cEl, cB, cU, clock, 'MHz');
+      if (vram) {
+        vram.hidden = g?.vramTotal == null;
+        if (g?.vramTotal != null) vram.replaceChildren(h('i', null, 'VRAM'), h('b', null, `${(g.vramUsed ?? 0).toFixed(1)} / ${Math.round(g.vramTotal)}`), h('small', null, 'GB'));
+      }
       chart(canvas, [
         { data: hist[kind], color: c, max: 100 },
         { data: hist[kind + 'temp'], color: c, max: 100 },
