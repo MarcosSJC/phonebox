@@ -1,4 +1,4 @@
-import { $, API, D, LEVEL_COLOR, alarmWake, isWorkBuddyApproval, approvals, lightOf, phoneMediaArt, phoneMediaControl, phoneAudio, phoneMute, phoneVolume, setMediaChoice, swapOn, swapPhone, LOCALE, mediaHtml, METRICS, PANEL_HEADERS, PREVIEW, Q_STYLE, S_ORDER, agentClock, ago, api, bridge, averageColor, buildLayout, buzz, cfg, chime, cfgVersion, chart, whiteChartDash, color, cssVar, currentProcessesSort, emit, fillIcon, fmtClock, clockPeriod, fmtDur, fmtHM, fmtMem, fmtReset, fmtTime, fmtValue, gotoProcesses, gpuMem, gpusOf, h, en, haptic, hasProcessesPage, hist, hour12, icon, keyButton, setKeyFace, labelled, levelOf, media, mediaPosMs, metricText, online, openSheet, paceInfo, pad, prRow, pushView, quotaProviders, quotaWanted, r1, swapGb, registerProcessesSorter, renderStatus, ringSvg, setArtColor, configMark, configReadSince, localWriteStored, setMediaState, setVolDragging, shortDur, shortGpu, store, t, tick, toast, volDragging, wxBlock, wxDeg, wxIcon, emo, rich, tp, tpv, quotaText, providersFor, pages, curPage, gotoPageRef } from '../main.js';
+import { $, API, D, LEVEL_COLOR, alarmWake, isWorkBuddyApproval, approvals, lightOf, phoneMediaArt, phoneMediaControl, phoneAudio, phoneMute, phoneVolume, setMediaChoice, swapOn, swapPhone, LOCALE, mediaHtml, METRICS, PANEL_HEADERS, PREVIEW, Q_STYLE, S_ORDER, agentClock, ago, api, bridge, averageColor, buildLayout, buzz, cfg, chime, cfgVersion, chart, whiteChartDash, color, cssVar, currentProcessesSort, emit, fillIcon, fmtClock, clockPeriod, fmtDur, fmtHM, fmtMem, fmtReset, fmtTime, fmtValue, gotoProcesses, gpuMem, gpusOf, h, en, haptic, hasProcessesPage, hist, hour12, icon, keyButton, setKeyFace, labelled, levelOf, media, mediaPosMs, metricText, online, openSheet, paceInfo, pad, prRow, pushView, quotaProviders, quotaWanted, r1, swapGb, registerProcessesSorter, renderStatus, ringSvg, setArtColor, configMark, configReadSince, localWriteStored, setMediaState, setVolDragging, shortDur, shortGpu, shortCpu, gpuOf, store, t, tick, toast, volDragging, wxBlock, wxDeg, wxIcon, emo, rich, tp, tpv, quotaText, providersFor, pages, curPage, gotoPageRef } from '../main.js';
 import { W } from '../registry.js';
 import { weekStartDay } from './time.js';
 import { invalidateDeckState } from './controls.js';
@@ -388,6 +388,7 @@ W.stat = {
     const m = METRICS[o.metric] || METRICS.cpu;
     const c = color(m.color);
     box.style.setProperty('--c', c);
+    if (o.metric === 'cpu' || o.metric === 'gpu') return fullChip(box, o.metric, m, c);
     const canvas = h('canvas');
     const lbl = h('div', 't-label', tp(m.label));
     const val = h('b', null, '—'), unit = h('small'), sub = h('div', 't-sub', ' ');
@@ -408,6 +409,39 @@ W.stat = {
     };
   },
 };
+
+// Nosso: um quadro só para CPU ou GPU — nome do chip em cima; temperatura, carga e watts soltos numa linha.
+const cpuNice = (n) => (n || 'CPU').replace(/\(R\)|\(TM\)/gi, '').replace(/^\d+th Gen\s+/i, '').replace(/\s+/g, ' ').trim();
+const gpuNice = (n) => shortGpu(n).replace(/^GeForce\s+/i, '').replace(/\s+GPU$/i, '');
+function fullChip(box, kind, m, c) {
+  box.classList.add('stat-full');
+  const canvas = h('canvas');
+  const lbl = h('div', 't-label', kind === 'cpu' ? 'CPU' : 'GPU');
+  const num = () => { const b = h('b', null, '—'), u = h('small'); return [h('span', 't-num', b, u), b, u]; };
+  const [tEl, tB, tU] = num(), [lEl, lB, lU] = num(), [pEl, pB, pU] = num();
+  box.append(canvas, lbl, h('div', 't-nums', tEl, lEl, pEl));
+  if (kind === 'cpu') bindProcessLink(box, 'cpu');
+  const put = (el, b, u, v, unit) => { el.hidden = v == null; b.textContent = v == null ? '' : String(Math.round(v)); u.textContent = unit; };
+  return {
+    update() {
+      const s = D.state;
+      if (!s) return;
+      const g = kind === 'gpu' ? gpuOf(s) : null;
+      const temp = kind === 'cpu' ? s.pc?.cpuTemp : g?.temp;
+      const load = kind === 'cpu' ? s.pc?.cpu : g?.util;
+      const power = kind === 'cpu' ? s.pc?.cpuPower : (g?.power ?? null);
+      lbl.textContent = kind === 'cpu' ? cpuNice(s.pc?.cpuName) : gpuNice(g?.name);
+      put(tEl, tB, tU, temp, '°C');
+      tB.style.color = temp > 85 ? 'var(--err)' : temp > 75 ? 'var(--warn)' : '';
+      put(lEl, lB, lU, load, '%');
+      put(pEl, pB, pU, power, 'W');
+      chart(canvas, [
+        { data: hist[kind], color: c, max: 100 },
+        { data: hist[kind + 'temp'], color: c, max: 100 },
+      ]);
+    },
+  };
+}
 
 W.gauge = {
   needs: ['state'],
