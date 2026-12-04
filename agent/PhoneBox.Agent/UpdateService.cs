@@ -103,6 +103,10 @@ public sealed class UpdateService(ConfigStore cfg, AdbReverse adb, IHostApplicat
         CleanupOldFiles();
         if (RunningInBundle) CleanupBundleLeftovers(BundleDir(AppContext.BaseDirectory)!);
         if (RunningInstalled) RemoveFrameworkDependentLeftovers(InstallDir, SingleFile);
+        // nosso: esta versão é compilada do fork; a atualização oficial trocaria o programa pelo original e
+        // travaria a conexão com o celular. Não procura nem instala atualizações.
+        return;
+#pragma warning disable CS0162
         await Task.Delay(TimeSpan.FromSeconds(20), ct);
         var nextCheck = DateTime.MinValue;
         while (!ct.IsCancellationRequested)
@@ -157,6 +161,8 @@ public sealed class UpdateService(ConfigStore cfg, AdbReverse adb, IHostApplicat
     /// </param>
     public async Task ApplyAsync(CancellationToken ct = default, bool automatic = false)
     {
+        return; // nosso: sem atualização (ver ExecuteAsync)
+#pragma warning disable CS0162
         var s = Status();
         if (!s.AppUpdate && !s.AgentUpdate) return;
         if (!await _gate.WaitAsync(0, ct)) return;
