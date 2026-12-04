@@ -935,6 +935,13 @@ export function renderStatus(el, o = {}) {
   const kids = [h('span', 'dot ' + (online ? 'on' : online === false ? 'off' : '')), h('span', null, name)];
   const bat = phoneBattery();
   if (bat) kids.push(h('span', 'sep', '·'), h('span', null, bat));
+  // nosso: botãozinho para apagar a tela, ao lado da bateria (usa o atalho "apagar-tela" do PC)
+  if (online && (cfg.shortcuts || []).some((s) => s.id === 'apagar-tela')) {
+    const b = h('span', 'st-sleep', emo('🌙'));
+    labelled(b, 'Apagar tela');
+    b.addEventListener('click', (e) => { e.stopPropagation(); runShortcut(b, 'apagar-tela'); });
+    kids.push(h('span', 'sep', '·'), b);
+  }
   for (const p of quotaProviders()) {
     const l = p.limits?.[0];
     if (!l || !quotaWanted(providersFor(o), p.id)) continue;

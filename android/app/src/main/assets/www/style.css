@@ -2644,3 +2644,7 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
 
 /* Nosso: ícone de tempo colorido (Meteocons) */
 .wx-icon .wx-meteo { width: 2.3em; height: 2.3em; margin: -.55em -.25em -.55em -.35em; vertical-align: middle; display: inline-block; }
+
+/* Nosso: botão de apagar a tela na linha de status */
+.st-sleep { display: inline-flex; align-items: center; justify-content: center; padding: 0 .45em; margin-left: .1em; border-radius: 999px; background: rgba(255,255,255,.08); cursor: pointer; line-height: 1.5; }
+.st-sleep:active, .st-sleep.busy { background: rgba(255,255,255,.22); }
