@@ -407,6 +407,13 @@ W.stat = {
         const pctVal = m.pct?.(s);
         lbl.textContent = pctVal != null && (m.label === 'RAM' || m.label === 'SWAP') ? `${tp(m.label === 'RAM' ? 'RAM' : 'SWAP')} (${Math.round(pctVal)}%)` : tp(m.label);
         sub.replaceChildren(h('bdi', null, m.sub?.(s) || ' '));
+        // nosso: RAM mostra só "usado / total GB", grande, sem repetir embaixo
+        if (o.metric === 'ram' && s.pc?.ramTotalGb) {
+          box.classList.add('stat-ram');
+          val.textContent = `${s.pc.ramUsedGb.toFixed(1)} / ${Math.round(s.pc.ramTotalGb)}`;
+          unit.textContent = 'GB';
+          sub.replaceChildren();
+        }
         chart(canvas, [{ data: hist[m.hist || o.metric] || hist.cpu, color: c, max: m.max(s) }]);
       },
     };
@@ -1822,14 +1829,16 @@ W.countdown = {
     const big = h('div', 'cd-v'), sub = h('div', 'cd-s');
     box.append(h('div', 'cd-l', o.label || tp('Countdown')), big, sub);
     if (Number.isNaN(target)) { big.textContent = '—'; sub.textContent = t('w.setDateFormat'); return {}; }
-    sub.textContent = new Date(target).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + fmtHM(new Date(target));
+    // nosso: data curta (ex.: sex., 18/12) e só os dias em número grande
+    sub.textContent = new Date(target).toLocaleDateString(LOCALE, { weekday: 'short', day: '2-digit', month: '2-digit' });
     return {
       update() {
         let d = target - Date.now();
         const past = d < 0;
         d = Math.abs(d);
         const days = Math.floor(d / 86400000), hrs = Math.floor((d % 86400000) / 3600000), mins = Math.floor((d % 3600000) / 60000), secs = Math.floor((d % 60000) / 1000);
-        big.textContent = (past ? '+' : '') + (days ? `${days}d ${hrs}h` : hrs ? `${hrs}h ${pad(mins)}m` : `${mins}:${pad(secs)}`);
+        if (days) big.replaceChildren((past ? '+' : '') + days, h('small', null, days === 1 ? ' dia' : ' dias'));
+        else big.textContent = (past ? '+' : '') + (hrs ? `${hrs}h ${pad(mins)}m` : `${mins}:${pad(secs)}`);
         box.classList.toggle('past', past);
       },
     };
