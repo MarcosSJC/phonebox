@@ -422,7 +422,7 @@ W.stat = {
 
 // Nosso: um quadro só para CPU ou GPU — nome do chip em cima; temperatura, carga e watts soltos numa linha.
 const cpuNice = (n) => (n || 'CPU').replace(/\(R\)|\(TM\)/gi, '').replace(/^\d+th Gen\s+/i, '').replace(/\s+/g, ' ').trim();
-const gpuNice = (n) => shortGpu(n).replace(/^GeForce\s+/i, '').replace(/\s+GPU$/i, '');
+const gpuNice = (n) => (/^NVIDIA/i.test(n || '') ? 'Nvidia ' : '') + shortGpu(n).replace(/^GeForce\s+/i, '').replace(/\s+GPU$/i, '').replace(/\s+Laptop$/i, '');
 function fullChip(box, kind, m, c) {
   box.classList.add('stat-full');
   const canvas = h('canvas');
