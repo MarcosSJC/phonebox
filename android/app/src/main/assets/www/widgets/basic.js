@@ -430,7 +430,7 @@ function fullChip(box, kind, m, c) {
   const num = () => { const b = h('b', null, '—'), u = h('small'); return [h('span', 't-num', b, u), b, u]; };
   const [tEl, tB, tU] = num(), [lEl, lB, lU] = num(), [pEl, pB, pU] = num(), [cEl, cB, cU] = num();
   const vram = kind === 'gpu' ? h('div', 't-vram') : null;
-  box.append(canvas, lbl, h('div', 't-nums', tEl, lEl, pEl, cEl), vram || '');
+  box.append(canvas, lbl, h('div', 't-nums', tEl, cEl, lEl, pEl), vram || '');
   if (kind === 'cpu') bindProcessLink(box, 'cpu');
   const put = (el, b, u, v, unit, dec = 0) => { el.hidden = v == null; b.textContent = v == null ? '' : v.toFixed(dec); u.textContent = unit; };
   return {
