@@ -24,7 +24,7 @@ public sealed record DiskInfo(string Name, double UsedGb, double TotalGb);
 public sealed record PcSnapshot(double? Cpu, double? CpuTemp, string CpuName, double RamUsedGb, double RamTotalGb,
     GpuInfo? Gpu, double NetDownBps, double NetUpBps, IReadOnlyList<DiskInfo> Disks, long UptimeSec,
     IReadOnlyList<GpuInfo>? Gpus = null, double? CpuPower = null, long Seq = 0, string? RunId = null,
-    double? SwapUsedGb = null, double? SwapTotalGb = null);
+    double? SwapUsedGb = null, double? SwapTotalGb = null, double? CpuClock = null);
 
 /// <summary>Samples CPU, RAM, network, disk and GPU metrics once a second.</summary>
 public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStore? config = null) : BackgroundService
@@ -37,6 +37,7 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
     // GPU sources, highest priority first: nvidia-smi, LibreHardwareMonitor, the OS (D3DKMT + counters / sysfs / ioreg)
     private volatile IReadOnlyList<GpuInfo>? _nvidia, _lhmGpus, _osGpus;
     private double? _cpuTemp;
+    private double? _cpuClock; // nosso: MHz of the fastest core, from LibreHardwareMonitor
     private double? _cpuPower; // package watts: LibreHardwareMonitor on Windows, RAPL on Linux; none on macOS
     private double? _appleGpuTemp = null; // macOS: the GPU's temperature from the SMC (stays null on Windows), added to the ioreg GPU
     private IReadOnlyList<DiskInfo> _disks = [];
@@ -98,7 +99,8 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
                 Gpus: gpus,
                 CpuPower: _cpuPower,
                 SwapUsedGb: SwapGb(swapUsed, swapTotal).Used,
-                SwapTotalGb: SwapGb(swapUsed, swapTotal).Total));
+                SwapTotalGb: SwapGb(swapUsed, swapTotal).Total,
+                CpuClock: _cpuClock));
         }
     }
 
@@ -465,6 +467,7 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
                     throw new JsonException("LibreHardwareMonitor sensor tree is missing.");
                 _cpuTemp = FindCpuTemp(doc.RootElement);
                 _cpuPower = FindCpuPower(doc.RootElement);
+                _cpuClock = FindCpuClock(doc.RootElement);
                 failures = 0;
                 _lhmStatus = "connected";
                 try { _lhmGpus = Gpus.ParseLhm(doc.RootElement); }
@@ -492,6 +495,7 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
     {
         _cpuTemp = null;
         _cpuPower = null;
+        _cpuClock = null;
         _lhmGpus = null;
         _lhmStatus = status;
     }
@@ -551,6 +555,27 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
             return null;
         }
         return Visit(root, false);
+    }
+
+    /// <summary>Nosso: the fastest core clock in MHz ("P-Core #1", "Core #3", "CPU Core #2"…) under a CPU's own node.</summary>
+    internal static double? FindCpuClock(JsonElement root)
+    {
+        double? best = null;
+        void Visit(JsonElement node, bool inCpu)
+        {
+            if (node.ValueKind != JsonValueKind.Object) return;
+            inCpu = inCpu || IsCpuNode(node);
+            if (inCpu && StrProp(node, "Text") is { } name && name.Contains("Core #", StringComparison.OrdinalIgnoreCase)
+                && StrProp(node, "Value") is { } value && value.EndsWith("MHz", StringComparison.OrdinalIgnoreCase)
+                && double.TryParse(value[..^3].Trim().Replace(',', '.'), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var mhz)
+                && (best is null || mhz > best))
+                best = mhz;
+            if (node.TryGetProperty("Children", out var kids) && kids.ValueKind == JsonValueKind.Array)
+                foreach (var k in kids.EnumerateArray()) Visit(k, inCpu);
+        }
+        Visit(root, false);
+        return best is { } b ? Math.Round(b) : null;
     }
 
     /// <summary>A string property of an object node; null when it is missing or not a string.</summary>

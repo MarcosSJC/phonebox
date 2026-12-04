@@ -418,10 +418,10 @@ function fullChip(box, kind, m, c) {
   const canvas = h('canvas');
   const lbl = h('div', 't-label', kind === 'cpu' ? 'CPU' : 'GPU');
   const num = () => { const b = h('b', null, '—'), u = h('small'); return [h('span', 't-num', b, u), b, u]; };
-  const [tEl, tB, tU] = num(), [lEl, lB, lU] = num(), [pEl, pB, pU] = num();
-  box.append(canvas, lbl, h('div', 't-nums', tEl, lEl, pEl));
+  const [tEl, tB, tU] = num(), [lEl, lB, lU] = num(), [pEl, pB, pU] = num(), [cEl, cB, cU] = num();
+  box.append(canvas, lbl, h('div', 't-nums', tEl, lEl, pEl, cEl));
   if (kind === 'cpu') bindProcessLink(box, 'cpu');
-  const put = (el, b, u, v, unit) => { el.hidden = v == null; b.textContent = v == null ? '' : String(Math.round(v)); u.textContent = unit; };
+  const put = (el, b, u, v, unit, dec = 0) => { el.hidden = v == null; b.textContent = v == null ? '' : v.toFixed(dec); u.textContent = unit; };
   return {
     update() {
       const s = D.state;
@@ -435,6 +435,9 @@ function fullChip(box, kind, m, c) {
       tB.style.color = temp > 85 ? 'var(--err)' : temp > 75 ? 'var(--warn)' : '';
       put(lEl, lB, lU, load, '%');
       put(pEl, pB, pU, power, 'W');
+      const clock = kind === 'cpu' ? s.pc?.cpuClock : g?.clock;
+      if (kind === 'cpu') put(cEl, cB, cU, clock == null ? null : clock / 1000, 'GHz', 1);
+      else put(cEl, cB, cU, clock, 'MHz');
       chart(canvas, [
         { data: hist[kind], color: c, max: 100 },
         { data: hist[kind + 'temp'], color: c, max: 100 },

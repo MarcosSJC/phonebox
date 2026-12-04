@@ -2609,7 +2609,8 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
 .cb-row small { color: var(--muted); font-size: 10px; white-space: nowrap; }
 
 /* Nosso: quadro único de CPU/GPU — nome em cima, temperatura · carga · watts numa linha */
-.w-stat.stat-full .t-label { letter-spacing: .06em; }
-.t-nums { position: relative; display: flex; align-items: baseline; gap: clamp(12px, 7cqw, 34px); margin-top: 2px; white-space: nowrap; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
-.t-num b { font-size: clamp(18px, 34cqh, 46px); font-weight: 500; letter-spacing: -0.02em; }
+.w-stat.stat-full .t-label { letter-spacing: .06em; text-align: center; font-size: clamp(11px, 15cqh, 15px); }
+.w-stat.stat-full .t-nums { justify-content: center; }
+.t-nums { position: relative; display: flex; align-items: baseline; gap: clamp(8px, 4cqw, 22px); margin-top: 2px; white-space: nowrap; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
+.t-num b { font-size: clamp(16px, min(30cqh, 9cqw), 42px); font-weight: 500; letter-spacing: -0.02em; }
 .t-num small { font-size: clamp(10px, 14cqh, 15px); color: var(--muted); margin-left: 2px; }
