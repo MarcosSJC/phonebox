@@ -1,5 +1,6 @@
 // PhoneBox desk panel: core, pages, navigation and data from the agent. The widgets live in widgets/*.js;
 // they import what they need from here, so this module must not run code that needs them while it loads
+import { METEO_SRC } from './wx-icons.js';
 // (the start section at the end runs after every module has loaded).
 import { designGrid, gridForViewport, hasUprightLayout, landscapePlace, placeWidget, portraitLayout, uprightPlace, UPRIGHT_COLS, UPRIGHT_ROWS, widgetsOnGrid } from './grid.js';
 import { W } from './registry.js';
@@ -878,6 +879,16 @@ export function wxLines({ humidity = false, noCity = false } = {}) {
   };
 }
 
+// nosso: ícones de tempo coloridos e animados (Meteocons, MIT — assets/www/wx)
+const METEO = { '☀': 'clear-day', '🌙': 'clear-night', '🌤': 'partly-cloudy-day', '⛅': 'partly-cloudy-day', '☁': 'overcast',
+  '🌫': 'fog', '🌦': 'partly-cloudy-day-drizzle', '🌧': 'rain', '🌨': 'snow', '❄': 'snow', '⛈': 'thunderstorms-rain', '🌡': 'thermometer' };
+function meteoIcon(e) {
+  const name = METEO[String(e || '').replace(/️/g, '').trim()];
+  if (!name) return emo(e);
+  const img = document.createElement('img');
+  img.className = 'wx-meteo'; img.alt = ''; img.src = METEO_SRC[name];
+  return img;
+}
 export function wxBlock(opts = {}) {
   const e = h('div', 'wx', h('span', 'wx-icon', '·'), h('span', 'wx-temp', '--°'),
     h('div', 'wx-meta', h('span', 'wx-desc', t('w.loading')), h('span', 'wx-range muted')));
@@ -891,7 +902,7 @@ export function wxBlock(opts = {}) {
       e.querySelector('.wx-desc').textContent = D.weather === null ? t('w.loading') : t('w.weatherUnavailable');
       return;
     }
-    e.querySelector('.wx-icon').replaceChildren(emo(l.icon));
+    e.querySelector('.wx-icon').replaceChildren(meteoIcon(l.icon));
     e.querySelector('.wx-temp').textContent = l.temp;
     e.querySelector('.wx-desc').textContent = l.desc;
     e.querySelector('.wx-range').textContent = l.range;

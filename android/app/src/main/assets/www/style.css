@@ -2641,3 +2641,6 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
 .t-vram i { font-style: normal; color: var(--c); font-weight: 700; letter-spacing: .08em; font-size: clamp(10px, min(11cqh, 3.6cqw), 18px); margin-right: .5em; }
 .t-vram b { font-size: clamp(12px, min(17cqh, 5.4cqw), 28px); font-weight: 500; }
 .t-vram small { font-size: clamp(9px, min(10cqh, 3.4cqw), 16px); color: var(--muted); margin-left: 2px; }
+
+/* Nosso: ícone de tempo colorido (Meteocons) */
+.wx-icon .wx-meteo { width: 2.3em; height: 2.3em; margin: -.55em -.25em -.55em -.35em; vertical-align: middle; display: inline-block; }
