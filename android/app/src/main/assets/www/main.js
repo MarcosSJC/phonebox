@@ -854,7 +854,7 @@ export async function loadWeather(force = false) {
 }
 
 /** The forecast as lines of text; humidity only where a widget asks for it (#977). */
-export function wxLines({ humidity = false } = {}) {
+export function wxLines({ humidity = false, noCity = false } = {}) {
   const w = D.weather;
   if (!w || !w.current) return null;
   const c = w.current, d = w.daily || {};
@@ -873,7 +873,7 @@ export function wxLines({ humidity = false } = {}) {
   return {
     icon: wxIcon(c.weather_code, c.is_day),
     temp: wxDeg(c.temperature_2m) + '°',
-    desc: `${desc} · ${cfg.weather?.city || ''}`,
+    desc: noCity ? desc : `${desc} · ${cfg.weather?.city || ''}`,
     range: (hi != null ? isolate(`↑${hi}° ↓${lo}°`) + ' · ' : '') + feelsLike + wet,
   };
 }
