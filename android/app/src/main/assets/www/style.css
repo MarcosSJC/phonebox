@@ -2676,3 +2676,13 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
 .q-head { justify-content: center; position: relative; }
 .q-head .q-upd { position: absolute; right: 0; top: 50%; transform: translateY(-50%); margin: 0; }
 /* fim claude margens */
+
+/* nosso: dados de CPU e GPU maiores */
+.t-num b { font-size: clamp(16px, min(39cqh, 11.5cqw), 53px); }
+.t-num small { font-size: clamp(10px, 17cqh, 19px); }
+/* fim dados maiores */
+
+/* nosso: RAM do mesmo tamanho dos dados de CPU e GPU */
+.w-stat.stat-ram .t-val b { font-size: 25px; letter-spacing: -0.03em; } /* um pouco menor que CPU/GPU (parece igual) */
+.w-stat.stat-ram { padding-inline: 4px; }
+/* fim RAM */
