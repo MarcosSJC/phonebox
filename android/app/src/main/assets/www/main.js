@@ -3995,7 +3995,7 @@ setInterval(() => { if (online && !idle() && anyNeeds('quotas')) loadQuotas(); }
 setInterval(() => { if (online && !idle() && anyNeeds('llamaswap')) loadLlamaSwap(); }, 30_000);
 // while the router serves requests, their ages change fast: poll every 5 s instead of 30
 setInterval(() => { if (online && !idle() && anyNeeds('llamaswap') && (D.llamaswap?.inflight || 0) > 0) loadLlamaSwap(); }, 5_000);
-setInterval(() => { if (online && !idle() && anyNeeds('calendar')) loadCalendar(); }, 120_000);
+setInterval(() => { if (online && !idle() && anyNeeds('calendar')) loadCalendar(); }, 60_000); // nosso: a cada minuto (lembretes)
 setInterval(() => { if (online && !idle() && anyNeeds('work') && !streaming()) loadWork(); }, 3000);
 setInterval(() => { if (idle()) return; if (online && pageOf('procs')) loadProcs(); if (online && sheet) loadSheet(); }, 2000);
 setInterval(() => { if (online && !idle()) loadConfig(); }, 60_000);

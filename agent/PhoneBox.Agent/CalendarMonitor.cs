@@ -37,6 +37,7 @@ public sealed class CalendarMonitor(ConfigStore config, ILogger<CalendarMonitor>
     {
         Http.DefaultRequestHeaders.UserAgent.ParseAdd("PhoneBox");
         var next = DateTime.MinValue;
+        var nextReminders = DateTime.MinValue;
         var wakes = Wake.Count;
         while (!ct.IsCancellationRequested)
         {
@@ -49,12 +50,33 @@ public sealed class CalendarMonitor(ConfigStore config, ILogger<CalendarMonitor>
                 wakes = Wake.Count;
                 await Refresh(sources, ct);
                 next = DateTime.UtcNow.AddMinutes(10);
+                nextReminders = DateTime.UtcNow.AddMinutes(1);
+            }
+            // nosso: os lembretes (tarefas do Claude) são relidos a cada minuto; os calendários seguem de 10 em 10
+            else if (DateTime.UtcNow >= nextReminders)
+            {
+                await RefreshReminders(ct);
+                nextReminders = DateTime.UtcNow.AddMinutes(1);
             }
             await Wake.Delay(TimeSpan.FromSeconds(3), ct);
         }
     }
 
     private readonly Dictionary<string, List<CalendarEvent>> _lastGood = [];
+
+    // nosso: só os lembretes, mantendo os eventos dos calendários da última leitura
+    private async Task RefreshReminders(CancellationToken ct)
+    {
+        var from = DateTime.UtcNow.Date.AddDays(-1);
+        var to = from.AddDays(DaysAhead + 1);
+        var prefix = ClaudeReminders.CalendarName + ": ";
+        var errors = _snap.Errors.Where(e => !e.StartsWith(prefix)).ToList();
+        try { _reminders = await ClaudeReminders.Fetch(from, to, ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+        { errors.Add(prefix + ex.Message); }
+        var events = _snap.Events.Where(e => e.Source != "claude-reminders").Concat(_reminders);
+        _snap = new(events.OrderBy(e => e.Start).ThenBy(e => e.Title).ToList(), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), errors);
+    }
     private List<CalendarEvent> _reminders = [];
 
     private async Task Refresh(List<CalendarSource> sources, CancellationToken ct)
