@@ -2686,3 +2686,6 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
 .w-stat.stat-ram .t-val b { font-size: 25px; letter-spacing: -0.03em; } /* um pouco menor que CPU/GPU (parece igual) */
 .w-stat.stat-ram { padding-inline: 4px; }
 /* fim RAM */
+
+/* nosso: "No ritmo" verde como "Bastante disponível" */
+.q-pace:not(.fast):not(.over):not(.calm) { color: #86efac; }
