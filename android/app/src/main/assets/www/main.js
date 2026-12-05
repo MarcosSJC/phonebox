@@ -2078,6 +2078,9 @@ export function buildLayout() {
       const box = h('div', `w w-${w.type}${def.bare ? ' bare' : ' card'}`);
       const appearance = PhoneBoxAppearance.resolve(cfg.display?.appearance, p.appearance, w.appearance);
       box.style.gridArea = `${at.y + 1} / ${at.x + 1} / span ${at.h} / span ${at.w}`;
+      // nosso: ajuste fino além da grade de 12 colunas (px): stretchLeft aumenta a borda esquerda, stretchRight a direita (negativo encolhe)
+      if (+w.options?.stretchLeft) box.style.marginLeft = `${-w.options.stretchLeft}px`;
+      if (+w.options?.stretchRight) box.style.marginRight = `${-w.options.stretchRight}px`;
       grid.appendChild(box);
       const ctx = { page: p, w, o: w.options || {}, box, appearance, at, reflow: () => reflowPage(pi) };
       let inst;
