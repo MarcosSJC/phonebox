@@ -942,7 +942,7 @@ export function renderStatus(el, o = {}) {
     const b = h('span', 'st-sleep', emo('🌙'));
     labelled(b, 'Apagar tela');
     b.addEventListener('click', (e) => { e.stopPropagation(); runShortcut(b, 'apagar-tela'); });
-    kids.push(h('span', 'sep', '·'), b);
+    kids.push(b); // nosso: sem o ponto antes da lua (sobra espaço para os Lembretes)
   }
   for (const p of quotaProviders()) {
     const l = p.limits?.[0];

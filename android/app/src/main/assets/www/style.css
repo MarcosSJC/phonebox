@@ -2713,3 +2713,5 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
 .w-stat.stat-full .t-label { translate: 0 4px; }
 /* nosso: barra da RAM mais perto dos números */
 .w-stat.stat-ram .ram-sl { font-style: normal; margin: 0 0.06em; }
+/* nosso: lua colada no raio da bateria */
+.status .st-sleep { margin-left: -4px; }
