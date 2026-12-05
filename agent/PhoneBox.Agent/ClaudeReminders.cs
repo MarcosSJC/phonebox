@@ -57,11 +57,20 @@ public static partial class ClaudeReminders
         foreach (var g in found.GroupBy(f => (f.Start, FirstWord(f.Title))))
         {
             var best = g.OrderBy(f => f.Email).ThenBy(f => f.Title.Length).First();
-            events.Add(new CalendarEvent(best.Title, best.Start, best.Start + 30 * 60_000L, false, null, CalendarName, Color)
+            // nosso: destaque por 5 min na hora, depois some
+            events.Add(new CalendarEvent(best.Title, best.Start, best.Start + 5 * 60_000L, false, null, CalendarName, Color)
                 { Source = "claude-reminders" });
         }
+        // nosso: depois de disparar, a tarefa já aponta o próximo horário (ou é desligada); o lembrete que está
+        // acontecendo continua na lista até o fim dos 5 min de destaque
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        foreach (var e in _last)
+            if (e.Start <= now && e.End > now && !events.Any(x => x.Start == e.Start && x.Title == e.Title)) events.Add(e);
+        _last = events;
         return events;
     }
+
+    private static List<CalendarEvent> _last = [];
 
     private static string FirstWord(string s) => s.Split(' ', 2)[0].ToLowerInvariant();
 
