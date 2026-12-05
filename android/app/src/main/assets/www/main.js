@@ -493,13 +493,15 @@ export function fmtRate(bps) {
   return [Math.round(bps).toString(), tp('B/s')];
 }
 export const rateStr = (b) => fmtRate(b).join(' ');
+// nosso: número e unidade nunca se separam na quebra de linha ("20 h" fica junto)
+const keepUnits = (s) => String(s).replace(/(\d) (?=[^\d\s])/g, '$1 ');
 export function fmtDur(ms) {
   const m = Math.max(0, Math.round(ms / 60000));
-  if (m < 60) return t('time.min', { m });
+  if (m < 60) return keepUnits(t('time.min', { m }));
   const hr = Math.floor(m / 60);
-  if (hr < 24) return t('time.hMin', { h: hr, m: m % 60 });
+  if (hr < 24) return keepUnits(t('time.hMin', { h: hr, m: m % 60 }));
   const d = Math.floor(hr / 24);
-  return t('time.dH', { d, h: hr % 24 });
+  return keepUnits(t('time.dH', { d, h: hr % 24 }));
 }
 export function shortDur(ms) {
   const m = Math.max(0, Math.floor(ms / 60000));
