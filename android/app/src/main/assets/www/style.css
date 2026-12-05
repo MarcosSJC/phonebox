@@ -2689,3 +2689,27 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
 
 /* nosso: "No ritmo" verde como "Bastante disponível" */
 .q-pace:not(.fast):not(.over):not(.calm) { color: #86efac; }
+
+/* nosso: letreiro de notícias (como no Free My TV) */
+.w.fd-ticker { display: flex; align-items: center; overflow: hidden; background: none; border: 0; padding: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.tk-track { display: flex; white-space: nowrap; will-change: transform; }
+.tk-run { display: inline-flex; flex-shrink: 0; }
+.tk-i { display: inline-flex; align-items: baseline; gap: 6px; font-size: 14.5px; }
+.tk-tag { font-weight: 700; font-size: 13px; }
+.tk-t { color: rgba(255, 255, 255, .92); }
+.tk-m { color: var(--muted); font-size: 12.5px; }
+.tk-dot { color: var(--muted); margin: 0 14px; }
+/* fim letreiro */
+
+/* nosso: trimTop — o fundo arredondado começa mais abaixo, o conteúdo fica onde está */
+.w.card.trim-top { background: none; border-color: transparent; isolation: isolate; }
+.w.card.trim-top::before { content: ''; position: absolute; inset: var(--trim, 0px) 0 0 0; z-index: -1; pointer-events: none;
+  background: var(--card); border: 1px solid var(--line); border-radius: inherit; }
+/* nosso: Recesso centralizado na parte visível do quadro (abaixo do corte) */
+.w-countdown.trim-top { justify-content: center; padding-top: var(--trim, 0px); padding-bottom: 0; }
+/* nosso: título da RAM um pouco mais perto do número */
+.w-stat.stat-ram .t-label { translate: 0 6px; }
+/* nosso: títulos da CPU e GPU um pouco mais baixos */
+.w-stat.stat-full .t-label { translate: 0 4px; }
+/* nosso: barra da RAM mais perto dos números */
+.w-stat.stat-ram .ram-sl { font-style: normal; margin: 0 0.06em; }

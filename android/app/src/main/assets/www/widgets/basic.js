@@ -410,7 +410,7 @@ W.stat = {
         // nosso: RAM mostra só "usado / total GB", grande, sem repetir embaixo
         if (o.metric === 'ram' && s.pc?.ramTotalGb) {
           box.classList.add('stat-ram');
-          val.textContent = `${s.pc.ramUsedGb.toFixed(1)} / ${Math.round(s.pc.ramTotalGb)}`;
+          val.replaceChildren(s.pc.ramUsedGb.toFixed(1), h('i', 'ram-sl', '/'), String(Math.round(s.pc.ramTotalGb))); // nosso: barra colada
           unit.textContent = 'GB';
           sub.replaceChildren();
         }

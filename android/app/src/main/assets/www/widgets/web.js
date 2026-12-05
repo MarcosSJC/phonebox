@@ -42,9 +42,70 @@ const markFeedRead = (id) => {
   ids.push(id);
   store.set(FEEDS_READ, ids.slice(-FEEDS_READ_MAX));
 };
+// nosso: letreiro de notícias, como no Free My TV. Uma linha correndo da direita para a esquerda sem parar, os tipos
+// de notícia se revezando (o nome de cada feed é a etiqueta colorida), a manchete, a fonte e a hora apagadas, um ponto
+// entre duas. Opções: mode 'ticker', colors {feed: cor}, max (por feed, padrão 9), speed (px/s, padrão 40).
+const feedTicker = (box, o) => {
+  box.classList.add('fd-ticker');
+  const colors = o.colors || {}, max = +o.max || 9, speed = +o.speed || 40;
+  const track = h('div', 'tk-track');
+  box.append(track);
+  let data = null, lastKey = '', x = 0, width = 0, prev = 0;
+  const piece = (it) => {
+    // o Google Notícias põe a fonte no fim do título: "Manchete - g1"
+    const m = it.title.match(/^(.*\S)\s+-\s+([^-]{2,40})$/);
+    const title = m ? m[1] : it.title, src = m ? m[2] : '';
+    const meta = [src, it.published ? ago(it.published) : ''].filter(Boolean).join(' · ');
+    const tag = h('span', 'tk-tag', it.source);
+    tag.style.color = colors[it.source] || '#f59e0b';
+    return h('span', 'tk-i', tag, h('span', 'tk-t', title), meta ? h('span', 'tk-m', meta) : null, h('span', 'tk-dot', '•'));
+  };
+  const build = () => {
+    // uma manchete numa linha só: o feed geral (o.general, ex. "Brasil") cede as que já estão nos outros
+    const general = o.general || '';
+    const elsewhere = new Set((data?.items || []).filter((i) => i.source !== general).map((i) => i.title));
+    const by = new Map();
+    for (const it of data?.items || []) {
+      if (it.source === general && elsewhere.has(it.title)) continue;
+      if (!by.has(it.source)) by.set(it.source, []);
+      if (by.get(it.source).length < max) by.get(it.source).push(it);
+    }
+    const order = (o.order || [...by.keys()]).filter((k) => by.has(k));
+    const mixed = [];
+    for (let i = 0; i < max; i++) for (const k of order) if (by.get(k)[i]) mixed.push(by.get(k)[i]);
+    const key = JSON.stringify(mixed.map((i) => i.id));
+    if (key === lastKey) return;
+    lastKey = key;
+    if (!mixed.length) { track.replaceChildren(h('span', 'tk-i', h('span', 'tk-m', t('w.loading')))); width = 0; return; }
+    // duas cópias seguidas: quando a primeira sai toda pela esquerda, volta ao começo sem emenda
+    const a = h('span', 'tk-run', ...mixed.map(piece)), b = h('span', 'tk-run', ...mixed.map(piece));
+    track.replaceChildren(a, b);
+    width = a.offsetWidth;
+    x = x % Math.max(1, width);
+  };
+  const frame = (now) => {
+    if (!box.isConnected) return;
+    const dt = prev ? Math.min(100, now - prev) : 0;   // depois de uma pausa, sem pulo
+    prev = now;
+    if (!width && track.firstChild?.classList.contains('tk-run')) width = track.firstChild.offsetWidth;
+    if (width > 0) {
+      x = (x + (dt * speed) / 1000) % width;
+      track.style.transform = `translateX(${-x}px)`;
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  const load = every(60_000, async () => {
+    try { data = await api('/feeds', 'GET', 5000); build(); }
+    catch (_) { return false; }
+  });
+  return { update() { load(); } };
+};
+
 W.feeds = {
   needs: ['tick'],
   create(box, { o }) {
+    if (o.mode === 'ticker') return feedTicker(box, o);
     const only = String(o.feed || '').trim().toLowerCase();
     const onlyCat = String(o.category || '').trim().toLowerCase();
     const showSource = o.showSource !== false, showTime = o.showTime !== false;

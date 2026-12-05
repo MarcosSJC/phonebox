@@ -2083,6 +2083,12 @@ export function buildLayout() {
       // nosso: ajuste fino além da grade de 12 colunas (px): stretchLeft aumenta a borda esquerda, stretchRight a direita (negativo encolhe)
       if (+w.options?.stretchLeft) box.style.marginLeft = `${-w.options.stretchLeft}px`;
       if (+w.options?.stretchRight) box.style.marginRight = `${-w.options.stretchRight}px`;
+      if (+w.options?.stretchTop) box.style.marginTop = `${-w.options.stretchTop}px`;
+      if (+w.options?.stretchBottom) box.style.marginBottom = `${-w.options.stretchBottom}px`;
+      // nosso: desloca o quadro inteiro (px, positivo = para baixo) sem mudar o tamanho dele nem das letras
+      if (+w.options?.shiftY) box.style.translate = `0 ${+w.options.shiftY}px`;
+      // nosso: corta só o fundo/borda do quadro por cima (px), sem mudar tamanho nem letras
+      if (+w.options?.trimTop) { box.classList.add('trim-top'); box.style.setProperty('--trim', `${+w.options.trimTop}px`); }
       grid.appendChild(box);
       const ctx = { page: p, w, o: w.options || {}, box, appearance, at, reflow: () => reflowPage(pi) };
       let inst;
