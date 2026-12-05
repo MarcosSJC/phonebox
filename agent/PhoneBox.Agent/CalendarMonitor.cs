@@ -55,6 +55,7 @@ public sealed class CalendarMonitor(ConfigStore config, ILogger<CalendarMonitor>
     }
 
     private readonly Dictionary<string, List<CalendarEvent>> _lastGood = [];
+    private List<CalendarEvent> _reminders = [];
 
     private async Task Refresh(List<CalendarSource> sources, CancellationToken ct)
     {
@@ -82,9 +83,14 @@ public sealed class CalendarMonitor(ConfigStore config, ILogger<CalendarMonitor>
                 if (_lastGood.TryGetValue(src.Url, out var last)) events.AddRange(last);
             }
         }
+        // nosso: lembretes (tarefas agendadas do Claude) como o calendário "Lembretes"
+        try { _reminders = await ClaudeReminders.Fetch(from, to, ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+        { errors.Add($"{ClaudeReminders.CalendarName}: {ex.Message}"); }
+        events.AddRange(_reminders);
         foreach (var gone in _lastGood.Keys.Except(sources.Select(s => s.Url)).ToList()) _lastGood.Remove(gone);
         _snap = new(events.OrderBy(e => e.Start).ThenBy(e => e.Title).ToList(), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), errors);
-        if (sources.Count > 0) log.LogInformation("calendars: {Count} events{Errors}", events.Count, errors.Count > 0 ? "; " + string.Join("; ", errors) : "");
+        log.LogInformation("calendars: {Count} events{Errors}", events.Count, errors.Count > 0 ? "; " + string.Join("; ", errors) : "");
     }
 
     /// <summary>The event happening now (not all-day), if any, optionally only those whose title contains one of the names.</summary>
